@@ -111,6 +111,15 @@ flowchart LR
 | Draft profitability module | `drafts/profitability.js` |
 | Amazon analysis | `notebooks/01_EDA_v3.6_.ipynb`, `scripts/amazon_signal_check.py` |
 
+## Where the data goes
+
+Claims contain health data, so the project follows one rule: the core must work without sending a claim to an outside service.
+
+- The rules, the amount model and the demo run on the user's own machine. A test checks that the demo makes no outside requests.
+- No language model is used today. If one is added, for example to read documents, it has to be optional and replaceable, so that an institution can run it inside its own environment.
+
+This is a design rule, not a statement of legal compliance.
+
 ## Reproduce the results
 
 ```bash
