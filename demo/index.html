@@ -99,10 +99,11 @@ const TXT=(c,k)=>({police:'Hizmet tarihi, poliçenizin yürürlükte olduğu dö
 function letter(c,d,all){
  const L=[`Sayın ${c.who}`,`${c.id} numaralı dosyanızda yer alan ${trDate(c.service_date)} tarihli ${c.procedure.toLocaleLowerCase('tr-TR').replace(/^mr$/,'MR')} talebiniz değerlendirilmiştir.`];
  if(d.reasons.length){L.push('Talebiniz aşağıdaki '+(d.reasons.length>1?'nedenlerle':'nedenle')+' şu aşamada ödenememektedir:\n'+d.reasons.map((r,i)=>`${i+1}. ${TXT(c,r.code)}`).join('\n'));
-  L.push(all?`${d.reasons.length>1?'Bu koşulların tamamı':'Bu koşul'} sağlandığında ödenebilecek tutar ${tl(all.payable)} olarak hesaplanmıştır.`:'Değerlendirmeye itirazınız varsa dosyanız uzman tarafından yeniden incelenir.');
+  L.push(all?`${d.reasons.length>1?'Bu koşulların tamamı':'Bu koşul'} sağlandığında ödenebilecek tutar ${tl(all.payable)} olarak hesaplanmıştır.`:'Bu durum belge veya tarih değişikliğiyle giderilememektedir.');
   if(d.reasons.some(r=>r.code==='bekleme'))L.push('Bu bilgilendirme tedavi zamanlaması için bir öneri değildir. Tedavinizi lütfen hekiminizle planlayınız.')}
  else if(d.outcome==='Uzman incelemesi')L.push('Fatura tutarı ayrıca incelenmektedir. İnceleme tamamlandığında tarafınıza bilgi verilecektir.');
  else{if(d.overLimit>0)L.push(`Talebin ${tl(d.overLimit)} tutarındaki kısmı limit nedeniyle karşılanamamaktadır.`);L.push(`Katılım payınız ${tl(d.copay)}, ödenecek tutar ${tl(d.payable)}.`)}
+ if(d.reasons.length||d.overLimit>0)L.push('Değerlendirme uzman onayıyla kesinleşir. Sonuca yazılı olarak itiraz edebilirsiniz. Sigorta Tahkim Komisyonuna ve yetkili mahkemeye başvuru haklarınız saklıdır.');
  L.push('Saygılarımızla');return L.join('\n\n')}
 function calc(c,d){const o=[['Fatura tutarı',c.amount,0,c.amount,'']];let x=c.amount;const m=(n,v)=>{if(v>.5){o.push([n,-v,x-v,v,'m']);x-=v}};m('Teminat limitini aşan kısım',c.amount-d.afterLimit);m('Kişisel istisna limitini aşan kısım',d.afterLimit-d.eligible);m(`Katılım payı (${pc(d.rate)})`,d.copay);if(d.reasons.length)m('Engel nedeniyle ödenmeyen',x);o.push(['Önerilen ödeme',d.payable,0,d.payable,'t']);return o}
 
