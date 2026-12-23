@@ -709,3 +709,6 @@ mlartifacts/
 
 # Archive (old work preserved locally)
 archive/
+
+# Local list of names that must not be published
+.private_terms

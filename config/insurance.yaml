@@ -1,3 +1,4 @@
+# Early v3.6 template. The working claims example is in src/claims and does not read this file.
 # Insurance Domain Configuration
 domain:
   name: insurance
