@@ -7,9 +7,11 @@
 
 XAE-Frame is an explainable AI project about one question: if a person does what an explanation tells them to do, does the decision actually change?
 
+The core is separate from the subject it works on. A module supplies the data, rules and possible fixes; the core reports every reason, tries the fixes and shows what holds. The first module is health insurance claims. A draft module for bank customer profitability tests whether the same core works elsewhere.
+
 It started as a graduation project for the M.Sc. in Management Information Systems at Istanbul University. The first chapter studied personalization on Amazon reviews. The second chapter applies what came out of it to health insurance claims, where a wrong or incomplete explanation costs someone time and money.
 
-> **Status: working prototype.** Nothing here is production software, and nothing here has been certified against a standard or regulation. All insurance data, rules, prices and people in this repository are fictional.
+> **Status: working prototype.** Nothing here is production software, and nothing here has been certified against a standard or regulation. All insurance and bank data, rules, prices and people in this repository are fictional.
 
 ![Claim decision explainer](docs/figures/demo/claims_demo.png)
 
@@ -17,7 +19,9 @@ It started as a graduation project for the M.Sc. in Management Information Syste
 
 No installation is needed. Download the repository and open `demo/index.html` in a browser. The interface is in Turkish.
 
-You can pick a sample claim, change its documents, dates, limits or amount, and watch the suggested decision change. The same decision is explained in two ways: one for the claims expert and one for the insured person.
+You work through a short case list. Each case shows the evidence behind the decision, every reason next to the field it comes from, what happens if only one reason is fixed, and what happens if all are. The expert agrees or disagrees, and the case keeps a log. The page also drafts the letter to the insured person.
+
+The log lasts until the page is closed. Case fields are typed in, not read from documents.
 
 ## The problem
 
@@ -47,6 +51,19 @@ In 752 other blocked claims at least one reason could not be fixed, and the syst
 The zero is expected: only paths that pass the re-run are shown. The 9.2% depends on how often reasons overlap in the synthetic data, so it is **not** an estimate for real claims.
 
 A small additive model also flags unusual amounts for expert review. On a later time period of 3,000 synthetic records it caught 108 of 119 inflated amounts and flagged 154 in total. The coverage rules are plain rules, not machine learning.
+
+### Draft module: bank customer profitability
+
+10,000 synthetic customers, seed 7, of which 3,360 lose money. Costs and rates are invented.
+
+| Outcome after applying the suggested steps | Customers |
+|---|---:|
+| All steps together are enough | 2,350 |
+| Of these, the first step alone is not enough | 658 (28%) |
+| All steps applied, still a loss | 838 |
+| No ready fix | 172 |
+
+This module has no Python version yet and has not been reviewed by a banking expert.
 
 ### Chapter 1: Amazon reviews
 
@@ -85,7 +102,8 @@ flowchart LR
 | Synthetic claims and price history | `src/claims/synthetic.py` |
 | Expected amount model | `src/claims/amount_model.py` |
 | Measurements | `src/claims/evaluate.py` |
-| Browser demo | `demo/` |
+| Browser demo | `demo/index.html`, `demo/engine.js` |
+| Draft profitability module | `demo/profit.js` |
 | Amazon analysis | `notebooks/01_EDA_v3.6_.ipynb`, `scripts/amazon_signal_check.py` |
 
 ## Reproduce the results
@@ -120,7 +138,9 @@ The original design was much wider than the current code. This table shows what 
 ## Next steps
 
 - [x] Claim rules, full explanations and browser demo on synthetic data
-- [ ] Work queue and case history, so that the demo covers a full working day
+- [x] Case list, expert decision and log in the demo
+- [x] Draft second module on the same core
+- [ ] Move the shared core out of the claims module
 - [ ] Reading claim documents and showing the evidence behind each field
 - [ ] Bias and drift checks
 - [ ] A small test with people: do they understand the explanation and act on it correctly?
@@ -128,7 +148,7 @@ The original design was much wider than the current code. This table shows what 
 ## Limits
 
 - Synthetic data can show that the logic works. It cannot show an effect in real life.
-- The plan and its rules are simplified and do not represent any company's product.
+- The insurance plan, bank costs and rules are simplified and do not represent any company's product.
 - A waiting period in an explanation is never advice to delay treatment.
 
 ## References
