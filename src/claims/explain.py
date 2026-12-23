@@ -1,18 +1,18 @@
-"""Kararın açıklaması ve açıklamanın sınanması."""
+"""Explanation of a decision and the test of that explanation."""
 from __future__ import annotations
 
 from typing import Dict, List, Optional
 
 from src.claims.engine import Claim, Decision, Reason, apply_fix, decide
 
-# Limit en sona: yenilenen dönem, bekleme süresini de değiştirir.
+# Limit goes last: a renewed period also changes the waiting period.
 FIX_ORDER = ("belge", "mukerrer", "bekleme", "limit")
 
 
 def follow(c: Claim, reasons: List[Reason]) -> Optional[Decision]:
-    """Verilen nedenleri giderip kararı yeniden hesaplar.
+    """Fix the given reasons and decide again.
 
-    Nedenlerden biri giderilemiyorsa None döner: dürüst cevap 'yol yok' demektir.
+    Returns None if any of them cannot be fixed.
     """
     if any(not r.fixable for r in reasons):
         return None
@@ -22,7 +22,7 @@ def follow(c: Claim, reasons: List[Reason]) -> Optional[Decision]:
 
 
 def explain(c: Claim, d: Decision) -> Dict[str, object]:
-    """Tüm nedenleri verir ve önerilen yolu motorda yeniden çalıştırarak doğrular."""
+    """Give all reasons and verify the suggested path by running the engine again."""
     if not d.denied:
         return {"path": "gerekmiyor", "after": None}
     after = follow(c, d.reasons)

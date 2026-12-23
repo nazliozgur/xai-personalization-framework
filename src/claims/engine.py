@@ -1,7 +1,8 @@
-"""Kurgusal bir sağlık sigortası planı için karar motoru.
+"""Decision engine for a fictional health insurance plan.
 
-Kurallar genel sigortacılık mantığına dayanır; hiçbir şirketin ürününü,
-tablosunu veya özel şartını temsil etmez. Çıktı bir ÖNERİDİR, karar uzmanındır.
+The rules follow general insurance logic and do not represent any company's
+product, tables or terms. The output is a SUGGESTION; the expert decides.
+Texts shown to users are in Turkish, like the demo.
 """
 from __future__ import annotations
 
@@ -9,7 +10,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from typing import Dict, List, Optional, Tuple
 
-# teminat: (yıllık limit, bekleme günü, anlaşmalı katılım, anlaşmasız katılım, gerekli belgeler)
+# coverage: (annual limit, waiting days, in-network copay, out-of-network copay, required documents)
 PLAN: Dict[str, Tuple[int, int, float, float, Tuple[str, ...]]] = {
     "Ayakta tedavi": (30000, 0, 0.20, 0.40, ("Fatura", "Reçete veya istem")),
     "Yatarak tedavi": (500000, 90, 0.00, 0.20, ("Fatura", "Epikriz")),
@@ -31,11 +32,11 @@ class Claim:
     in_network: bool
     used: float
     documents: Tuple[str, ...]
-    excluded: bool = False            # genel istisna kapsamındaki işlem
-    duplicate: bool = False           # aynı fatura daha önce işlendi
-    personal: str = "yok"             # yok | kapsam dışı | limitli | ek katılım
-    personal_limit: float = 0.0       # kişisel istisna limitinden kalan
-    personal_rate: float = 0.0        # ek katılım oranı
+    excluded: bool = False            # procedure is under a general exclusion
+    duplicate: bool = False           # the same invoice was processed before
+    personal: str = "yok"             # none | excluded | limited | extra copay
+    personal_limit: float = 0.0       # what is left of the personal exclusion limit
+    personal_rate: float = 0.0        # extra copay rate
 
     @property
     def policy_end(self) -> date:
@@ -75,7 +76,7 @@ def missing_documents(c: Claim) -> List[str]:
 
 
 def find_reasons(c: Claim) -> List[Reason]:
-    """Ödemeyi engelleyen TÜM nedenleri döndürür; ilk bulduğunda durmaz."""
+    """Return ALL reasons that block payment; do not stop at the first one."""
     limit, waiting, *_ = PLAN[c.coverage]
     out: List[Reason] = []
     if not c.policy_start <= c.service_date < c.policy_end:
@@ -87,10 +88,10 @@ def find_reasons(c: Claim) -> List[Reason]:
     if c.personal == "kapsam dışı":
         out.append(Reason("kisisel_istisna", "Bu rahatsızlık kişisel istisnayla kapsam dışında.", False,
                           "Belgeyle giderilemez; itiraz varsa uzman değerlendirir."))
-    # Bekleme süresi yalnızca ilk sigorta döneminde uygulanır.
+    # The waiting period applies only in the first policy period.
     wait_end = c.policy_start + timedelta(days=waiting)
     if c.first_year and c.service_date < wait_end:
-        # Bekleme poliçe dönemini doldurursa engel ancak yenilenen dönemde kalkar.
+        # If the waiting period fills the policy period, the block ends only after renewal.
         renew = " poliçe yenilenirse" if wait_end >= c.policy_end else ""
         out.append(Reason("bekleme", f"Bekleme süresi {tr_date(wait_end)} tarihinde doluyor.", True,
                           f"{tr_date(wait_end)} ve sonrasındaki hizmetler için{renew} engel kalkar."))
@@ -132,7 +133,7 @@ def decide(c: Claim, unusual: bool = False) -> Decision:
 
 
 def apply_fix(c: Claim, code: str) -> Optional[Claim]:
-    """Açıklamada söylenen değişikliği uygular. Giderilemeyen nedenlerde None."""
+    """Apply the change the explanation asks for. None if the reason cannot be fixed."""
     if code == "belge":
         return replace(c, documents=PLAN[c.coverage][4])
     if code == "mukerrer":
@@ -141,7 +142,7 @@ def apply_fix(c: Claim, code: str) -> Optional[Claim]:
         wait_end = c.policy_start + timedelta(days=PLAN[c.coverage][1])
         if wait_end < c.policy_end:
             return replace(c, service_date=max(c.service_date, wait_end))
-    if code in ("bekleme", "limit"):  # yenilenen dönem: limit sıfırlanır, bekleme uygulanmaz
+    if code in ("bekleme", "limit"):  # renewed period: the limit resets and there is no waiting period
         return replace(c, policy_start=c.policy_end, service_date=max(c.service_date, c.policy_end),
                        used=0.0, first_year=False)
     return None

@@ -53,7 +53,7 @@ def test_waiting_only_in_first_year():
 
 
 def test_waiting_as_long_as_policy_needs_renewal():
-    """Regresyon: ilk sürüm, poliçe bittikten sonraki bir tarihi yol diye gösteriyordu."""
+    """Regression: the first version suggested a date after the policy had ended."""
     c = replace(BASE, coverage="Doğum", documents=PLAN["Doğum"][4], first_year=True)
     assert explain(c, decide(c))["path"] == "doğrulandı"
     assert "yenilenirse" in decide(c).reasons[0].action

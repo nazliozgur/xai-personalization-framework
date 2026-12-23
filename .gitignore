@@ -710,5 +710,5 @@ mlartifacts/
 # Archive (old work preserved locally)
 archive/
 
-# Yayınlanmaması gereken adların yerel listesi
+# Local list of names that must not be published
 .private_terms

@@ -1,4 +1,4 @@
-"""Demo sayfasının kullandığı katsayıları ve sonuçları demo/data.js dosyasına yazar."""
+"""Write the coefficients and results used by the demo page to demo/data.js."""
 import json
 from pathlib import Path
 

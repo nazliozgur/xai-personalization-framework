@@ -1,7 +1,7 @@
-"""Beklenen tutar modeli: log tutar üzerinde ridge regresyon.
+"""Expected amount model: ridge regression on the log amount.
 
-Bilinçli olarak basit seçildi. Her etken tutarı bir katsayıyla çarpar; bu yüzden
-açıklama yaklaşık değil, modelin kendisidir.
+Kept simple on purpose. Every factor multiplies the amount, so the explanation
+is the model itself and not an approximation of it.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ class AmountModel:
         x = self._matrix(df)
         self.mean = float(np.median(y))
         reg = self.alpha * np.eye(x.shape[1])
-        # Şişirilmiş tutarlar eğitimde etiketsizdir; iki tur uç değer ayıklama yapılır.
+        # Inflated amounts are not labelled in training; outliers are trimmed in two rounds.
         keep = np.ones(len(y), bool)
         for _ in range(3):
             self.coef = np.linalg.solve(x[keep].T @ x[keep] + reg, x[keep].T @ (y[keep] - self.mean))

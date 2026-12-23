@@ -1,6 +1,6 @@
-"""Tamamen kurgusal hasar talepleri üretir. Gerçek kişi veya şirket verisi içermez.
+"""Generate fully fictional claims. Contains no data about real people or companies.
 
-Oranlar varsayımdır; sektör istatistiği değildir.
+The rates are assumptions, not industry statistics.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ COVERAGE_P = [0.46, 0.14, 0.24, 0.11, 0.05]
 
 
 def make_history(n: int = 12000, seed: int = 42) -> pd.DataFrame:
-    """Tutar modeli için geçmiş kayıtlar. 'inflated' yalnızca değerlendirmede kullanılır."""
+    """Past records for the amount model. 'inflated' is used only for evaluation."""
     rng = np.random.default_rng(seed)
     covs = list(PLAN)
     rows = []
@@ -43,7 +43,7 @@ def make_history(n: int = 12000, seed: int = 42) -> pd.DataFrame:
 
 
 def make_claims(n: int = 10000, seed: int = 7) -> List[Claim]:
-    """Karar motorunu sınamak için talepler."""
+    """Claims for testing the decision engine."""
     rng = np.random.default_rng(seed)
     hist = make_history(n, seed)
     out = []

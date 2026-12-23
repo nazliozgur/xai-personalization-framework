@@ -1,4 +1,4 @@
-"""Açıklamaların ve tutar modelinin sayısal sınaması. Tüm veriler sentetiktir."""
+"""Measurements for the explanations and the amount model. All data is synthetic."""
 from __future__ import annotations
 
 import json
@@ -19,7 +19,7 @@ def evaluate_explanations(claims: List[Claim]) -> Dict[str, object]:
     multi = [x for x in denied if len(x[1].reasons) > 1]
 
     def single(rows):
-        """Yalnızca ilk nedeni söyleyen açıklama; neden giderilebilirse söyleneni yap."""
+        """Explanation that names only the first reason; follow it if it can be fixed."""
         advised = [(c, follow(c, d.reasons[:1])) for c, d in rows if d.reasons[0].fixable]
         return len(advised), sum(a.denied for _, a in advised)
 

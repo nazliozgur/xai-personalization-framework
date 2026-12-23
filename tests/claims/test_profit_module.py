@@ -1,4 +1,4 @@
-"""Kârlılık modülü tarayıcıda çalıştığı için Node ile sınanır."""
+"""The profitability module runs in the browser, so it is tested with Node."""
 import json
 import shutil
 import subprocess
@@ -14,7 +14,7 @@ console.log(JSON.stringify({ bad, m: p.measureProfit() }));
 """
 
 
-@pytest.mark.skipif(shutil.which("node") is None, reason="Node.js yok")
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is not installed")
 def test_profit_module():
     out = json.loads(subprocess.run(["node", "-e", JS], capture_output=True, text=True, check=True).stdout)
     assert out["bad"] == 0

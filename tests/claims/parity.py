@@ -1,4 +1,4 @@
-"""Tarayıcı motoru ile Python motorunun aynı sonucu verdiğini 10.000 talepte sınar."""
+"""Check on 10,000 claims that the browser engine and the Python engine agree."""
 import json
 import subprocess
 import tempfile
@@ -25,5 +25,5 @@ for c, j in zip(claims, js):
     p = [d.outcome, [r.text + r.action for r in d.reasons], d.eligible, d.copay, d.payable, e["path"], e["after"] and e["after"].payable]
     if p[:2] != j[:2] or p[5] != j[5] or any(abs((a or 0) - (b or 0)) > 0.011 for a, b in zip(p[2:5] + p[6:], j[2:5] + j[6:])):
         bad.append((c.id, p, j))
-print(f"{len(claims)} talep, {len(bad)} fark", bad[:2])
+print(f"{len(claims)} claims, {len(bad)} differences", bad[:2])
 raise SystemExit(bool(bad))

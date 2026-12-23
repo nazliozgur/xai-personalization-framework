@@ -35,8 +35,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:
 @media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}.queue{min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:14px 0 0}.queue ol{display:flex;overflow-x:auto;padding:0 12px}.queue .fic{padding:10px 20px}.queue li{flex:0 0 232px}.queue button{border-left:0;border-bottom:4px solid transparent;padding:10px}.queue button[aria-current=true]{border-bottom-color:var(--blue)}.verdict .amt{text-align:left}}
 </style>
 <div class="desk" id="desk"><nav class="queue" id="queue" aria-label="İş listesi"></nav><main class="case" id="case">
+<section class="intro" id="intro"></section>
 <div class="verdict" id="verdict" aria-live="polite"></div>
 <style>
+.intro{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:24px}.intro p{font-size:18px;max-width:64ch}.intro ol{display:flex;flex-wrap:wrap;gap:6px 30px;margin-top:10px;counter-reset:s}.intro li{counter-increment:s;color:var(--soft)}.intro li::before{content:counter(s) ". ";color:var(--ink);font-weight:600}
 .two{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(270px,1fr);gap:22px;align-items:start}
 .paper{background:var(--sheet);padding:26px 28px 30px;box-shadow:0 1px 0 var(--line),0 14px 30px -22px #1a1f3666}
 .paper header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:10px}.paper h2{font-size:20px}
@@ -76,11 +78,11 @@ form input[type=number],form input[type=date],form select{min-height:44px;font-s
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt()+';');
 const nf=x=>Math.round(x).toLocaleString('tr-TR'),tl=x=>(Math.round(x)<0?'−':'')+nf(Math.abs(x))+' TL',yz=(x,n=0)=>'%'+(x*100).toLocaleString('tr-TR',{maximumFractionDigits:n});
 
-/* Her modül aynı sözleşmeyi verir: cases, evaluate, fix, order, doc, steps, controls, letter, measure */
+/* Every module provides the same contract: cases, evaluate, fix, order, doc, steps, controls, letter, measure */
 const cb={city:'Büyükşehir',hospital:'B sınıfı',policy_start:'2026-03-01',first_year:false,in_network:true,used:0,excluded:false,duplicate:false,personal:'yok',personal_limit:0,personal_rate:0};
 const full=k=>[...DATA.plan[k].docs];
 const claim=(id,who,coverage,procedure,service_date,amount,x={})=>({id,who,...cb,coverage,procedure,service_date,amount,documents:full(coverage),...x});
-const hasar={name:'Sağlık hasarı',list:'Hasar dosyaları',order:FIX_ORDER,docName:'Dosya özeti',stuck:'Belgeyle çözülmüyor',stuckText:'En az bir neden giderilemiyor. Dosyayı uzman değerlendirmeli.',fallName:'Tutar nasıl oluştu?',letName:'Sigortalıya gidecek açıklama',amtName:'önerilen ödeme',
+const hasar={name:'Sağlık hasarı',list:'Hasar dosyaları',intro:'Hasar uzmanının masasındasınız. Bir dosya neden ödenmiyor, ne yapılırsa ödenir? Bu ekran iki soruya da cevap verir.',order:FIX_ORDER,docName:'Dosya özeti',stuck:'Belgeyle çözülmüyor',stuckText:'En az bir neden giderilemiyor. Dosyayı uzman değerlendirmeli.',fallName:'Tutar nasıl oluştu?',letName:'Sigortalıya gidecek açıklama',amtName:'önerilen ödeme',
  cases:[claim('H-2041','Deniz A.','Fizik tedavi','Bel tedavisi, 10 seans','2026-11-16',19500,{first_year:true,policy_start:'2026-08-01',documents:['Fatura','Reçete veya istem']}),
  claim('H-2042','Ege K.','Görüntüleme','MR','2026-11-18',21500,{used:12000}),
  claim('H-2043','Umut S.','Yatarak tedavi','Diz artroskopisi','2026-11-11',172000,{used:60000,personal:'limitli',personal_limit:90000}),
@@ -110,7 +112,7 @@ const hasar={name:'Sağlık hasarı',list:'Hasar dosyaları',order:FIX_ORDER,doc
 
 const cust=(id,who,seg,x)=>({id,who,seg,loan:0,margin:.03,deposit:0,depositMargin:.02,fees:1500,waived:0,branch:4,call:2,digital:120,pd:.015,...x});
 const N={loan:'Kredi geliri',deposit:'Mevduat geliri',fees:'Ücret ve komisyon',channel:'İşlem maliyeti',service:'Sabit hizmet gideri',risk:'Beklenen kredi zararı',capital:'Sermaye maliyeti'};
-const kar={name:'Müşteri kârlılığı',list:'Banka müşterileri',order:PROFIT_ORDER,docName:'Müşteri özeti, son 12 ay',stuck:'Hazır bir düzeltme yok',stuckText:'En az bir neden fiyatla ya da kanalla çözülmüyor. İlişkiyi uzman ele almalı.',fallName:'Kâr nereden geliyor, nereye gidiyor?',letName:'Müşteri temsilcisine not',amtName:'yıllık net katkı',
+const kar={name:'Müşteri kârlılığı',list:'Banka müşterileri',intro:'Müşteri temsilcisinin masasındasınız. Bir müşteri neden zarar ettiriyor, hangi adım bunu değiştirir? Bu modül taslaktır.',order:PROFIT_ORDER,docName:'Müşteri özeti, son 12 ay',stuck:'Hazır bir düzeltme yok',stuckText:'En az bir neden fiyatla ya da kanalla çözülmüyor. İlişkiyi uzman ele almalı.',fallName:'Kâr nereden geliyor, nereye gidiyor?',letName:'Müşteri temsilcisine not',amtName:'yıllık net katkı',
  cases:[cust('M-301','Örnek Ticaret','Küçük işletme',{loan:180000,margin:.021,deposit:15000,fees:1800,waived:1800,branch:34,call:9,digital:60,pd:.02}),
  cust('M-302','Barış O.','Bireysel',{deposit:45000,fees:600,waived:600,branch:22,call:5,digital:30}),
  cust('M-303','Örnek Tekstil','Küçük işletme',{loan:420000,margin:.052,deposit:120000,fees:5200,branch:18,call:6,digital:640,pd:.018}),
@@ -142,6 +144,7 @@ function draw(){
  if(S.view!=='is'){const q=M.measure();$('meas').innerHTML=`<h1>${q.h}</h1><p>${q.p}</p><table>${q.t.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><section><h2>Bu sonuç neyi göstermez?</h2><p class="soft">${q.n}</p></section>`;return}
  const c=s.cs[s.i],d=M.evaluate(c),p=path(M,c,d),sc=document.querySelector('.queue ol')?.scrollLeft||0,open=s.cs.length-Object.keys(s.dec).length;
  $('queue').innerHTML=`<h2>${M.list}</h2><p>${open?open+' dosya karar bekliyor':'Hepsine karar verildi'}</p><ol>${s.cs.map((x,i)=>{const e=M.evaluate(x);return`<li><button type="button" data-i="${i}"${i===s.i?' aria-current="true"':''}><b>${esc(M.title(x))}</b><small>${x.id}</small><span class="st ${s.dec[i]?'soft':e.tone}">${s.dec[i]||e.outcome}</span><small>${tl(e.value)}</small></button></li>`}).join('')}</ol><p class="fic">Kişiler, kurallar ve tutarlar kurgusaldır.</p>`;document.querySelector('.queue ol').scrollLeft=sc;
+ $('intro').innerHTML=`<p>${M.intro}</p><ol><li>Listeden bir dosya seçin</li><li>Sarı işaretli nedenlere bakın</li><li>Çözüm varsa “Adımları uygula”ya basın</li><li>Kararınızı verin</li></ol>`;
  $('verdict').innerHTML=`<div><h1 class="${d.tone}">${d.outcome}</h1><p>${esc(d.lead)}</p></div><div class="amt">${tl(d.value)}<span>${M.amtName}</span></div>`;
  $('paper').innerHTML=`<header><h2>${M.docName}</h2><span class="soft">${c.id}</span></header><dl>${M.doc(c,d).map(([k,v,n])=>`<div class="row"><dt>${k}</dt><dd>${n?`<mark>${esc(v)}</mark>`:esc(v)}</dd>${n?`<div class="note${n.info?' i':''}"><b>${esc(n.text)}</b><span>${esc(n.action)}</span></div>`:''}</div>`).join('')}</dl>`;
  const u=s.undo[s.i],ub=u?'<button type="button" class="alt" data-a="undo">Geri al</button>':'';

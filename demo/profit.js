@@ -1,4 +1,4 @@
-// Müşteri kârlılığı modülü (taslak). Birim maliyetler ve oranlar kurgusaldır.
+// Customer profitability module (draft). Unit costs and rates are fictional.
 const UNIT = { branch: 95, call: 40, digital: 1.5, service: 1200, lgd: 0.45, capital: 0.016 };
 const PROFIT_ORDER = ['ucret', 'sube', 'marj'];
 
@@ -36,7 +36,7 @@ function followProfit(c, codes) {
   return decideProfit(c);
 }
 
-// Tekrarlanabilir sentetik müşteriler
+// Reproducible synthetic customers
 function profitSample(n, seed = 7) {
   let s = seed; const r = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   return Array.from({ length: n }, () => {

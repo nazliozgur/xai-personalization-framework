@@ -1,4 +1,4 @@
-// src/claims altındaki Python motorunun tarayıcı karşılığı. Eşitlik: tests/claims/parity.py
+// Browser version of the Python engine in src/claims. Agreement check: tests/claims/parity.py
 const DAY = 864e5;
 const toDate = s => new Date(s + 'T00:00:00Z');
 const addDays = (s, n) => new Date(toDate(s).getTime() + n * DAY).toISOString().slice(0, 10);
