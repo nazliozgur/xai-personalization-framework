@@ -1,4 +1,7 @@
 # XAE-FRAME DEVELOPMENT/PROGRESS REPORT
+
+> **Note (23 December 2026):** This report describes the v3.6 plan. Its metrics are targets, not results. The current status and measured results are in the [README](../README.md).
+
 **Date:** December 7, 2026
 **Project:** Explainable, Adaptive & Ethical AI Framework  
 **Durum:** Phase 1 completed, transition to Phase 2 underway / initiated
@@ -8,7 +11,7 @@
 ## COMPLETED (Phase 1: Foundation)
 
 ### **1. Project Infrastructure Setup** ✓
-- [x] README.md finalized (NIST compliant, 30KB)
+- [x] README.md finalized
 - [x] requirements.txt created (listing all dependencies)
 - [x] docker-compose.yml implemented (multi-container setup)
 - [x] .env.example file created (environment template)
@@ -109,7 +112,7 @@ xae-frame/
 ### **Commercial Value (Market Viability)**
 
 ✅ **Unique Selling Proposition (USP):**
-1. NIST 4-Principle Compliant (The first and only framework of its kind)
+1. Designed around the four NIST principles
 2. Automated Retraining capability (unmatched by competitors)
 3. Cross-Domain Transfer Learning (Superior to existing solutions like Clerk.io)
 4. EU AI Act Compliance Mapper (Addresses upcoming regulatory mandates)

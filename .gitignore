@@ -709,3 +709,6 @@ mlartifacts/
 
 # Archive (old work preserved locally)
 archive/
+
+# Yayınlanmaması gereken adların yerel listesi
+.private_terms

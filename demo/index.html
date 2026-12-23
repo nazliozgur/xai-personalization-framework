@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Hasar kararı açıklayıcı</title>
+<meta name="claude:search" content="Kurgusal sağlık sigortası taleplerinde karar önerisini adım adım açıklayan etkileşimli demo. Kullanıcı örnek dosya seçer, bilgileri değiştirir, tüm engelleri ve ödeme hesabını görür, önerilen yolu dener. Koyu yeşil karar hattı ve tutar çubukları vardır. Açıklanabilir yapay zeka, provizyon ve hasar karar destek prototipi.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--deep:#00463c;--deep2:#0a5a4e;--lime:#e6f5c8;--coral:#ff6f59;--bg:light-dark(#fff,#0c1a17);--ink:light-dark(#10211d,#eef5ec);--soft:light-dark(#51625d,#a9bab3);--line:light-dark(#d5ddd8,#2b403a);--field:light-dark(#f3f6f1,#142824);--bad:light-dark(#b8321e,#ff8f7d);--good:light-dark(#00614f,#bfe6a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:clamp(23px,3vw,30px)}h3{font-size:18px}p{margin:0;max-width:68ch}
+.band{padding:clamp(24px,3.6vw,52px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+button,select,input{font:inherit;color:inherit}button{min-height:44px;cursor:pointer;border-radius:6px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--deep);color:#fff}.head{display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:space-between;align-items:end}
+.head p{color:var(--lime);font-size:15px;max-width:46ch}
+.cases{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 26px}.cases button{background:transparent;border:1px solid #ffffff66;color:#fff;padding:8px 14px;font-size:15px}.cases button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--deep);font-weight:600}
+.verdict{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px 40px;align-items:end;margin-bottom:26px}
+.verdict .big{font-size:clamp(34px,6vw,60px)}.verdict.no .big{color:#ff9c8b}.verdict p{color:#dfeae2}
+.pay{text-align:right}.pay b{display:block;font:700 clamp(28px,4.6vw,46px)/1.05 "Inter Tight",Inter,sans-serif}
+.track{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));list-style:none;margin:0 0 30px;padding:0}
+.track li{position:relative;padding-top:34px;font-size:14px;line-height:1.3;padding-right:8px}
+.track li::before{content:"";position:absolute;top:11px;left:0;right:0;height:6px;background:var(--lime)}
+.track li::after{content:"";position:absolute;top:3px;left:0;width:22px;height:22px;border-radius:50%;background:var(--deep);border:5px solid var(--lime)}
+.track li.x::after{background:var(--coral);border-color:#fff}.track li.x{font-weight:600;color:#ffc2b7}.track li.w::after{background:#fff;border-color:var(--coral)}
+.track small{display:block;font-size:13px;font-weight:400;color:#cfe0d6}
+.steps{display:grid;gap:7px}.steps div{display:grid;grid-template-columns:200px minmax(0,1fr) 110px;gap:14px;align-items:center;font-size:15px}
+.steps i{display:block;height:20px;background:#ffffff1f}.steps i b{display:block;height:100%;background:var(--lime);transition:width .3s}.steps div:last-child i b{background:var(--coral)}.steps.ok div:last-child i b{background:#fff}.steps span:last-child{text-align:right}
+@media(max-width:820px){.track{grid-template-columns:minmax(0,1fr)}.track li{padding:0 0 12px 38px;min-height:44px}.track li::before{top:0;bottom:0;left:8px;right:auto;width:6px;height:auto}.track li::after{top:0}.verdict{grid-template-columns:minmax(0,1fr)}.pay{text-align:left}.steps div{grid-template-columns:minmax(0,1fr) auto}.steps i{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="top band"><div class="in">
+<div class="head"><h1>Hasar kararı açıklayıcı</h1><p>Prototip. Plan, kurallar ve kişiler kurgusaldır. Ekran öneri verir, kararı uzman verir.</p></div>
+<div class="cases" id="cases" role="group" aria-label="Örnek dosyalar"></div>
+<div class="verdict" id="verdict" aria-live="polite"></div>
+<ol class="track" id="track" aria-label="Kontrol edilen kurallar"></ol>
+<div class="steps num" id="steps"></div>
+</div></section>
+<style>
+.work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px 56px}
+.tabs{display:flex;gap:0;margin:16px 0 18px;border-bottom:2px solid var(--line)}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:0;padding:8px 18px 8px 0;margin-right:14px;color:var(--soft)}.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--coral);font-weight:600}
+.why{list-style:none;margin:0;padding:0}.why li{padding:14px 0;border-bottom:1px solid var(--line)}.why b{display:block}.why span{color:var(--soft)}.why em{font-style:normal;font-weight:600;font-size:14px;color:var(--bad)}.why em.f{color:var(--good)}
+.letter{background:var(--field);padding:22px;white-space:pre-line}
+.path{margin-top:22px;background:var(--lime);color:#10211d;padding:20px 22px}.path.none{background:var(--field);color:var(--ink)}.path p+button{margin-top:14px}
+.go{background:var(--deep);color:#fff;border:0;padding:10px 20px;font-weight:600}.path .back{background:transparent;color:inherit;border:1px solid currentColor;margin-left:8px;padding:10px 16px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-top:18px}
+form label{display:grid;gap:4px;font-size:14px;font-weight:500}form .all{grid-column:1/-1}
+form select,form input:not([type=checkbox]):not([type=range]){min-height:44px;width:100%;padding:8px 10px;border:1px solid var(--line);background:var(--field);border-radius:6px;font-size:16px}
+input[type=range]{accent-color:var(--coral);min-height:32px;width:100%}input[type=checkbox]{accent-color:light-dark(#00463c,#bfe6a0);width:20px;height:20px;flex:none;margin:0}
+form .c{display:flex;gap:10px;align-items:center;min-height:36px;font-weight:400;font-size:15px}fieldset{border:0;margin:0;padding:0}legend{font-size:14px;font-weight:500;padding:0}
+@media(max-width:820px){.work{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="in work">
+<div><h2>Neden bu sonuç?</h2>
+<div class="tabs" role="group" aria-label="Açıklama kime"><button type="button" id="tUzman">Uzman için</button><button type="button" id="tSig">Sigortalı için</button></div>
+<div id="why"></div><div id="path"></div></div>
+<div><h2>Dosyayı değiştir</h2><p style="color:var(--soft);margin-top:6px">Her değişiklikte karar yeniden hesaplanır.</p><form id="form"></form></div>
+</div></section>
+<style>
+.amt{background:var(--field)}.amt .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 56px;align-items:start}
+.bars{display:grid;gap:16px}.bars div{display:grid;gap:4px}.bars span{display:flex;justify-content:space-between;gap:12px}.bars i{display:block;height:28px;background:light-dark(#dfe6df,#223a34)}.bars i b{display:block;height:100%;background:light-dark(#00463c,#bfe6a0)}.bars .hot i b{background:var(--coral)}
+.fx{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px}.fx div{font-size:15px;color:var(--soft)}.fx b{display:block;font:700 24px/1.2 "Inter Tight",Inter;color:var(--ink)}
+@media(max-width:820px){.amt .g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band amt"><div class="in g"><div><h2 id="amtT"></h2><p id="amtP" style="margin-top:10px;color:var(--soft)"></p></div><div><div class="bars num" id="amtB"></div><div class="fx num" id="amtF"></div></div></div></section>
+<style>
+.test{background:var(--deep);color:#fff}.test h2{max-width:24ch}.test .p{color:#dfeae2;margin:12px 0 28px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}.cmp b.n{display:block;font:700 clamp(46px,8vw,88px)/1 "Inter Tight",Inter}.cmp .a b.n{color:#ff9c8b}.cmp .b b.n{color:var(--lime)}.cmp p{margin-top:8px}.test small{display:block;margin-top:28px;font-size:14px;color:#cfe0d6;max-width:80ch}
+.lim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 44px;margin-top:22px}.lim p{color:var(--soft);margin-top:6px}
+@media(max-width:720px){.lim{grid-template-columns:minmax(0,1fr)}.cmp{gap:20px}}
+</style>
+<section class="band test"><div class="in"><h2>Tek neden söylemek neden yetmez?</h2><p class="p" id="tP"></p><div class="cmp num" id="cmp"></div><small id="tS"></small></div></section>
+<section class="band"><div class="in"><h2>Bu prototip ne değildir?</h2><div class="lim">
+<div><h3>Gerçek karar sistemi değildir</h3><p>Hiçbir şirketin ürününü, kuralını veya verisini temsil etmez. Gerçek bir dosyada kullanılmamalıdır.</p></div>
+<div><h3>Kurallar yapay zeka değildir</h3><p>Teminat, limit ve istisna kontrolleri açık kurallardır. Öğrenen model yalnızca tutarın olağan olup olmadığına bakar.</p></div>
+<div><h3>Sonuçlar gerçek hayatı kanıtlamaz</h3><p>Oranlar sentetik veriden gelir. Gerçek etkiyi görmek için uzmanlarla ve izinli veriyle deneme gerekir.</p></div>
+</div></div></section>
+<script src="data.js"></script><script src="engine.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),tl=x=>Math.round(x).toLocaleString('tr-TR')+' TL',pc=x=>'%'+(x*100).toLocaleString('tr-TR',{maximumFractionDigits:0});
+const PROC={'Ayakta tedavi':['Uzman muayenesi','Kontrol muayenesi','Kan tahlili paketi','Küçük müdahale'],'Yatarak tedavi':['Apandisit ameliyatı','Diz artroskopisi','Safra kesesi ameliyatı','Gözlem yatışı'],'Görüntüleme':['MR','Tomografi','Ultrason'],'Fizik tedavi':['Bel tedavisi, 10 seans','Diz tedavisi, 10 seans'],'Doğum':['Normal doğum','Sezaryen']};
+const base={service_date:'2026-11-16',policy_start:'2026-03-01',first_year:false,coverage:'Görüntüleme',procedure:'MR',city:'Büyükşehir',hospital:'B sınıfı',amount:9200,in_network:true,used:12000,documents:['Fatura','Reçete veya istem','Tetkik sonucu'],excluded:false,duplicate:false,personal:'yok',personal_limit:0,personal_rate:0};
+const CASES=[['İki engel birden',{coverage:'Fizik tedavi',procedure:'Bel tedavisi, 10 seans',amount:19500,used:0,first_year:true,policy_start:'2026-08-01',documents:['Fatura','Reçete veya istem']}],
+['Sorunsuz MR',{}],['Limit yetmiyor',{coverage:'Ayakta tedavi',procedure:'Küçük müdahale',amount:7000,used:26000,documents:['Fatura','Reçete veya istem']}],
+['Kişisel istisna limiti',{coverage:'Yatarak tedavi',procedure:'Diz artroskopisi',amount:172000,used:60000,documents:['Fatura','Epikriz'],personal:'limitli',personal_limit:90000}],
+['Alışılmadık tutar',{amount:21500}],['Giderilemeyen neden',{coverage:'Yatarak tedavi',procedure:'Gözlem yatışı',amount:42000,used:0,documents:['Fatura'],excluded:true}]];
+let st={i:0,c:{...base,...CASES[0][1]},who:'uzman',prev:null};
+const GATES=[['police','Poliçe'],['genel_istisna','Genel istisna'],['kisisel_istisna','Kişisel istisna'],['bekleme','Bekleme süresi'],['limit','Yıllık limit'],['mukerrer','Mükerrer fatura'],['belge','Belgeler'],['tutar','Tutar kontrolü']];
+const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt()+';');
+function buildForm(){const c=st.c,p=DATA.plan[c.coverage],opt=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
+$('form').innerHTML=`<label>Teminat<select id="coverage">${opt(Object.keys(PROC),c.coverage)}</select></label><label>İşlem<select id="procedure">${opt(PROC[c.coverage],c.procedure)}</select></label>
+<label>Şehir<select id="city">${opt(Object.keys(DATA.model.city),c.city)}</select></label><label>Hastane<select id="hospital">${opt(Object.keys(DATA.model.hospital),c.hospital)}</select></label>
+<label>Talep tutarı (TL)<input id="amount" type="number" inputmode="numeric" min="100" max="1000000" step="100" value="${c.amount}"></label><label>Kişisel istisna<select id="personal">${opt(['yok','limitli','ek katılım','kapsam dışı'],c.personal)}</select></label>
+<label class="all"><span>Kullanılan limit: <b class="num" id="usedO"></b></span><input id="used" type="range" min="0" max="${p.limit}" step="${p.limit/100}" value="${c.used}"></label>
+<label class="all" id="plW"><span>Kişisel istisnadan kalan: <b class="num" id="plO"></b></span><input id="personal_limit" type="range" min="0" max="200000" step="1000" value="${c.personal_limit}"></label>
+<label>Poliçe başlangıcı<input id="policy_start" type="date" value="${c.policy_start}"></label><label>Hizmet tarihi<input id="service_date" type="date" value="${c.service_date}"></label>
+<fieldset><legend>Gelen belgeler</legend>${p.docs.map((d,i)=>`<label class="c"><input type="checkbox" id="doc${i}" data-doc="${d}"${c.documents.includes(d)?' checked':''}>${d}</label>`).join('')}</fieldset>
+<fieldset><legend>Durum</legend>${[['first_year','İlk sigorta yılı'],['in_network','Anlaşmalı kurum'],['excluded','Genel istisnada'],['duplicate','Fatura daha önce işlendi']].map(([k,t])=>`<label class="c"><input type="checkbox" id="${k}"${c[k]?' checked':''}>${t}</label>`).join('')}</fieldset>`}
+function letter(c,d,e){const r=d.reasons;if(!r.length){const L=[`${c.procedure} talebiniz değerlendirildi.`,`Talep edilen ${tl(c.amount)} tutarın ${tl(d.eligible)} kısmı teminat kapsamında.`];if(d.overLimit>0)L.push(`${tl(d.overLimit)} limitinizi aştığı için kapsam dışında kaldı.`);L.push(`Katılım payınız ${tl(d.copay)}. Önerilen ödeme ${tl(d.payable)}.`);if(d.outcome==='Uzman incelemesi')L.push('Tutar benzer işlemlerden yüksek olduğu için dosyanız bir uzman tarafından incelenecek. Bu bir ret değildir.');return L.join('\n\n')}
+const L=[`${c.procedure} talebiniz için şu an ödeme önerilemiyor.`,r.length>1?`Bunun ${r.length} nedeni var. Birini gidermek tek başına yeterli olmaz:`:'Nedeni şu:',r.map(x=>`• ${x.text} ${x.action}`).join('\n')];
+if(e.path==='doğrulandı')L.push(`${r.length>1?'Hepsi':'Bu neden'} giderildiğinde önerilen ödeme ${tl(e.after.payable)} olur.`);else L.push('Nedenlerden en az biri belgeyle giderilemiyor. İtiraz ederseniz dosyanızı bir uzman yeniden değerlendirir.');
+if(r.some(x=>x.code==='bekleme'))L.push('Bu bilgi tedavinizi ertelemeniz için bir öneri değildir. Tedavi zamanına doktorunuzla karar verin.');return L.join('\n\n')}
+function draw(){const c=st.c,a=expectedAmount(c),d=decide(c,a.unusual),e=explainPath(c,d),codes=d.reasons.map(r=>r.code),lim=DATA.plan[c.coverage].limit;
+$('cases').innerHTML=CASES.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${st.i===i}">${x[0]}</button>`).join('');
+const sum=e.path==='yok'?(d.reasons.length>1?`${d.reasons.length} engel var ve en az biri giderilemiyor.`:d.reasons[0].text):d.reasons.length>1?`${d.reasons.length} engel aynı anda var. Yalnızca birini gidermek sonucu değiştirmez.`:d.reasons.length?d.reasons[0].text:d.outcome==='Uzman incelemesi'?'Kurallara uygun, ancak tutar benzer işlemlerden yüksek.':d.overLimit>0?`${tl(d.overLimit)} limit nedeniyle kapsam dışında kaldı.`:'Bütün kontrollerden geçti.';
+$('verdict').className='verdict'+(d.reasons.length?' no':'');$('verdict').innerHTML=`<div><div class="big">${d.outcome}</div><p style="margin-top:8px">${esc(sum)}</p></div><div class="pay num"><b>${tl(d.payable)}</b>önerilen ödeme</div>`;
+$('track').innerHTML=GATES.map(([k,t])=>{const x=codes.includes(k),w=k==='tutar'&&a.unusual||k==='limit'&&!x&&c.amount>d.afterLimit||k==='kisisel_istisna'&&!x&&c.personal!=='yok';return `<li class="${x?'x':w?'w':''}">${t}<small>${x?'Engel':w?(k==='tutar'?'İncele':'Tutarı etkiliyor'):'Geçti'}</small></li>`}).join('');
+const s=[['Talep tutarı',c.amount],['Yıllık limit sonrası',d.afterLimit],['Kişisel istisna sonrası',d.eligible],[`Katılım payı sonrası (${pc(d.rate)})`,d.eligible-d.copay],['Önerilen ödeme',d.payable]];
+$('steps').className='steps num'+(d.reasons.length?'':' ok');$('steps').innerHTML=s.map(([t,v])=>`<div><span>${t}</span><i><b style="width:${c.amount?Math.max(0,v/c.amount*100):0}%"></b></i><span>${tl(v)}</span></div>`).join('');
+$('tUzman').setAttribute('aria-pressed',st.who==='uzman');$('tSig').setAttribute('aria-pressed',st.who!=='uzman');
+$('why').innerHTML=st.who!=='uzman'?`<div class="letter">${esc(letter(c,d,e))}</div>`:d.reasons.length?`<ul class="why">${d.reasons.map(r=>`<li><b>${esc(r.text)}</b><span>${esc(r.action)}</span> <em class="${r.fixable?'f':''}">${r.fixable?'Giderilebilir':'Giderilemez'}</em></li>`).join('')}</ul>`:`<ul class="why"><li><b>Ödemeyi engelleyen bir kural yok.</b><span>Kalan limit ${tl(Math.max(lim-c.used,0))}. Katılım oranı ${pc(d.rate)}${c.in_network?', anlaşmalı kurum':', anlaşmasız kurum'}${c.personal==='ek katılım'?', ek katılım dahil':''}.</span></li>${c.amount>d.afterLimit?`<li><b>Talep, kalan limiti aşıyor.</b><span>${tl(c.amount-d.afterLimit)} limit dışında kaldı.</span></li>`:''}${d.eligible<d.afterLimit?`<li><b>Kişisel istisna limiti uygulandı.</b><span>${tl(d.afterLimit-d.eligible)} bu limitin dışında kaldı.</span></li>`:''}${a.unusual?`<li><b>Tutar olağan aralığın üstünde.</b><span>Bu bir ret nedeni değildir, uzmanın bakması için işarettir.</span></li>`:''}</ul>`;
+const back=st.prev?'<button type="button" class="back" id="undo">Geri al</button>':'';
+$('path').innerHTML=e.path==='doğrulandı'?`<div class="path"><h3>Bu yol denendi ve çalışıyor</h3><p style="margin-top:6px">Yukarıdaki ${d.reasons.length>1?'nedenlerin hepsi':'neden'} giderilince karar motoru yeniden çalıştırıldı. Önerilen ödeme ${tl(e.after.payable)} oldu.</p><button type="button" class="go" id="apply">Dosyaya uygula</button>${back}</div>`:e.path==='yok'?`<div class="path none"><h3>Belgeyle çözülecek bir yol yok</h3><p style="margin-top:6px">Ekran sigortalıya boş umut vermez. Dosya itiraz halinde uzmana gider.</p>${back}</div>`:st.prev?`<div class="path"><h3>Önerilen yol uygulandı</h3><p style="margin-top:6px">Engeller kalktı, karar yukarıda yenilendi.</p><button type="button" class="go" id="undo">Geri al</button></div>`:'';
+$('usedO').textContent=`${tl(c.used)} / ${tl(lim)}`;$('plO').textContent=tl(c.personal_limit);$('plW').hidden=c.personal!=='limitli';$('plW').style.display=c.personal==='limitli'?'':'none';
+$('amtT').textContent=a.unusual?`Tutar, beklenenin ${(c.amount/a.expected).toLocaleString('tr-TR',{maximumFractionDigits:1})} katı`:'Tutar olağan aralıkta';
+$('amtP').textContent='Model, 9.000 sentetik geçmiş kayıttan öğrendi. Her etken tutarı bir katsayıyla çarpar, bu yüzden açıklama modelin kendisidir.';
+const mx=Math.max(c.amount,a.upper);$('amtB').innerHTML=[['Talep edilen',c.amount,a.unusual?'hot':''],['Beklenen',a.expected,''],['İnceleme sınırı',a.upper,'']].map(([t,v,k])=>`<div class="${k}"><span><span>${t}</span><b>${tl(v)}</b></span><i><b style="width:${v/mx*100}%"></b></i></div>`).join('');
+const avg=o=>Object.values(o).reduce((x,y)=>x+y,0)/Object.values(o).length,m=DATA.model,fc=Math.exp(m.city[c.city]-avg(m.city)),fh=Math.exp(m.hospital[c.hospital]-avg(m.hospital)),x2=v=>'× '+v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+$('amtF').innerHTML=[[esc(c.procedure),tl(a.expected/fc/fh)],[esc(c.city),x2(fc)],[esc(c.hospital)+' hastane',x2(fh)],['Beklenen tutar',tl(a.expected)]].map(([t,v])=>`<div><b>${v}</b>${t}</div>`).join('');
+const w=$('apply'),u=$('undo');if(w)w.onclick=()=>{st.prev=st.c;let n=st.c;for(const k of d.reasons.map(r=>r.code).sort((p,q)=>FIX_ORDER.indexOf(p)-FIX_ORDER.indexOf(q)))n=applyFix(n,k);st.c=n;buildForm();draw()};if(u)u.onclick=()=>{st.c=st.prev;st.prev=null;buildForm();draw()}}
+$('cases').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const i=+b.dataset.i;st={...st,i,c:{...base,...CASES[i][1]},prev:null};buildForm();draw();$('cases').children[i].focus()};
+$('tUzman').onclick=()=>{st.who='uzman';draw()};$('tSig').onclick=()=>{st.who='sigortali';draw()};
+$('form').onsubmit=ev=>ev.preventDefault();
+$('form').oninput=ev=>{const t=ev.target,k=t.id,c={...st.c};if(t.dataset.doc)c.documents=DATA.plan[c.coverage].docs.filter((d,i)=>$('doc'+i).checked);else if(t.type==='checkbox')c[k]=t.checked;else if(k==='amount'){if(!(+t.value>0))return;c.amount=+t.value}else if(t.type==='range')c[k]=+t.value;else if(t.type==='date'){if(!t.value)return;c[k]=t.value}else c[k]=t.value;
+if(k==='coverage'){c.procedure=PROC[c.coverage][0];c.documents=[...DATA.plan[c.coverage].docs];c.used=0;c.amount=Math.round(expectedAmount({...c,amount:1}).expected/100)*100}
+if(k==='personal'){c.personal_rate=c.personal==='ek katılım'?.2:0;c.personal_limit=c.personal==='limitli'?5000:0}
+st.c=c;st.i=-1;st.prev=null;if(k==='coverage'||k==='personal'){buildForm();$(k).focus()}draw()};
+const T=DATA.test,A=T.single_denied_again/T.single_advised;
+$('tP').textContent=`${T.claims.toLocaleString('tr-TR')} sentetik talepte, ilk nedeni giderilebilen ${T.single_advised.toLocaleString('tr-TR')} ret incelendi. Söylenen yapıldı ve karar yeniden hesaplandı.`;
+$('cmp').innerHTML=`<div class="a"><b class="n">${T.single_denied_again}</b><p>dosya, yalnızca ilk neden söylendiğinde <b>yeniden reddedildi</b> (${'%'+(A*100).toLocaleString('tr-TR',{maximumFractionDigits:1})}).</p></div><div class="b"><b class="n">${T.full_paths.yetersiz||0}</b><p>dosya, bütün nedenler söylenip yol önceden denendiğinde yeniden reddedildi.</p></div>`;
+$('tS').textContent=`İkinci sonucun sıfır olması beklenir, çünkü ekran yalnızca denenip çalışan yolu gösterir. ${T.full_paths.yok} dosyada giderilemeyen bir neden vardı ve ekran bunu açıkça söyledi. Oranlar sentetik verideki varsayımlara bağlıdır.`;
+const start=d=>{if(d&&d.c)st=d;buildForm();draw()},h=window.claude?.hot;h?.snapshot?.(()=>st);h?.ready?h.ready(start):start(h?.data);
+}
+</script></body></html>
