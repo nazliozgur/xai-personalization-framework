@@ -19,9 +19,14 @@ It started as a graduation project for the M.Sc. in Management Information Syste
 
 No installation is needed. Download the repository and open `demo/index.html` in a browser. The interface is in Turkish.
 
-You work through a short case list. Each case shows the evidence behind the decision, every reason next to the field it comes from, what happens if only one reason is fixed, and what happens if all are. The expert agrees or disagrees, and the case keeps a log. The page also drafts the letter to the insured person.
+The demo looks like the screen a claims expert would use:
 
-The log lasts until the page is closed. Case fields are typed in, not read from documents.
+- **Work list:** 14 sample claims with the suggested outcome, the findings and the payment.
+- **Claim page:** eight checks with the value they are based on, the payment calculation and the letter to the insured person.
+- **What if the blocks are cleared:** the result of fixing one reason, and the result of fixing all of them.
+- **Decision:** the expert approves, forwards or rejects the suggestion and can add a note.
+
+Claim fields are typed in, not read from documents. The history is lost when the page is closed.
 
 ## The problem
 
@@ -63,7 +68,7 @@ A small additive model also flags unusual amounts for expert review. On a later 
 | All steps applied, still a loss | 838 |
 | No ready fix | 172 |
 
-This module has no Python version yet and has not been reviewed by a banking expert.
+This module is not part of the demo, has no Python version yet and has not been reviewed by a banking expert.
 
 ### Chapter 1: Amazon reviews
 
@@ -103,7 +108,7 @@ flowchart LR
 | Expected amount model | `src/claims/amount_model.py` |
 | Measurements | `src/claims/evaluate.py` |
 | Browser demo | `demo/index.html`, `demo/engine.js` |
-| Draft profitability module | `demo/profit.js` |
+| Draft profitability module | `drafts/profitability.js` |
 | Amazon analysis | `notebooks/01_EDA_v3.6_.ipynb`, `scripts/amazon_signal_check.py` |
 
 ## Reproduce the results
@@ -138,7 +143,7 @@ The original design was much wider than the current code. This table shows what 
 ## Next steps
 
 - [x] Claim rules, full explanations and browser demo on synthetic data
-- [x] Case list, expert decision and log in the demo
+- [x] Work list, claim page, expert decision and history in the demo
 - [x] Draft second module on the same core
 - [ ] Move the shared core out of the claims module
 - [ ] Reading claim documents and showing the evidence behind each field
