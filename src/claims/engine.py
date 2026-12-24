@@ -10,6 +10,8 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from typing import Dict, List, Optional, Tuple
 
+from src.core.explain import Reason
+
 # coverage: (annual limit, waiting days, in-network copay, out-of-network copay, required documents)
 PLAN: Dict[str, Tuple[int, int, float, float, Tuple[str, ...]]] = {
     "Ayakta tedavi": (30000, 0, 0.20, 0.40, ("Fatura", "Reçete veya istem")),
@@ -41,14 +43,6 @@ class Claim:
     @property
     def policy_end(self) -> date:
         return self.policy_start + timedelta(days=365)
-
-
-@dataclass(frozen=True)
-class Reason:
-    code: str
-    text: str
-    fixable: bool
-    action: str
 
 
 @dataclass
