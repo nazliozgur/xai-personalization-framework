@@ -7,7 +7,7 @@
 
 XAE-Frame is an explainable AI project about one question: if a person does what an explanation tells them to do, does the decision actually change?
 
-The core is separate from the subject it works on. A module supplies the data, rules and possible fixes; the core reports every reason, tries the fixes and shows what holds. The first module is health insurance claims. A draft module for bank customer profitability tests whether the same core works elsewhere.
+The core is separate from the subject it works on. A module supplies the data, rules and possible fixes; the core reports every reason, tries the fixes and shows what holds. The first module is health insurance claims. A draft module for bank customer profitability runs on the same core and passes the same tests.
 
 It started as a graduation project for the M.Sc. in Management Information Systems at Istanbul University. The first chapter studied personalization on Amazon reviews. The second chapter applies what came out of it to health insurance claims, where a wrong or incomplete explanation costs someone time and money.
 
@@ -68,7 +68,7 @@ A small additive model also flags unusual amounts for expert review. On a later 
 | All steps applied, still a loss | 838 |
 | No ready fix | 172 |
 
-This module is not part of the demo, has no Python version yet and has not been reviewed by a banking expert.
+This module is not part of the demo and has not been reviewed by a banking expert.
 
 ### Chapter 1: Amazon reviews
 
@@ -88,6 +88,8 @@ This is why the project moved from recommending products to explaining decisions
 
 ## How it works
 
+The drawing shows the claims module. The two steps after "All reasons" belong to the shared core.
+
 ```mermaid
 flowchart LR
     A[Claim file] --> B[Coverage rules]
@@ -102,14 +104,31 @@ flowchart LR
 
 | Part | File |
 |---|---|
-| Rules, decision and fixes | `src/claims/engine.py` |
-| Explanation and re-run | `src/claims/explain.py` |
+| Shared core: all reasons, fixes, re-run | `src/core/explain.py` |
+| Claims rules, decision and fixes | `src/claims/engine.py` |
+| Claims module connected to the core | `src/claims/explain.py` |
 | Synthetic claims and price history | `src/claims/synthetic.py` |
 | Expected amount model | `src/claims/amount_model.py` |
 | Measurements | `src/claims/evaluate.py` |
-| Browser demo | `demo/index.html`, `demo/engine.js` |
-| Draft profitability module | `drafts/profitability.js` |
+| Browser demo, with a JavaScript copy of the claims engine | `demo/index.html`, `demo/engine.js` |
+| Draft profitability module | `drafts/profitability.py` |
+| Tests that every module must pass | `tests/core/test_module_contract.py` |
 | Amazon analysis | `notebooks/01_EDA_v3.6_.ipynb`, `scripts/amazon_signal_check.py` |
+
+### Adding a module
+
+A module gives the core four things: a name, a function that decides, a function that applies a fix, and the order of the fixes.
+
+```python
+from src.core.explain import Module, explain
+
+module = Module("claims", decide, apply_fix, ("belge", "mukerrer", "bekleme", "limit"))
+result = explain(module, case)
+result.decision.reasons   # every reason
+result.path               # verified, insufficient, no_path or not_needed
+```
+
+The reasoning behind this split is in [`docs/architecture/0001-shared-core.md`](docs/architecture/0001-shared-core.md).
 
 ## Where the data goes
 
@@ -127,7 +146,7 @@ git clone https://github.com/nazliozgur/xai-personalization-framework.git
 cd xai-personalization-framework
 pip install -r requirements-claims.txt
 
-python -m pytest tests                 # rules, explanations, data and model
+python -m pytest tests                 # core, modules, data and model
 python -m src.claims.export_demo       # prints the numbers above, writes demo/data.js
 python -m tests.claims.parity          # Python and browser engines agree (needs Node.js)
 ```
@@ -154,13 +173,16 @@ The original design was much wider than the current code. This table shows what 
 - [x] Claim rules, full explanations and browser demo on synthetic data
 - [x] Work list, claim page, expert decision and history in the demo
 - [x] Draft second module on the same core
-- [ ] Move the shared core out of the claims module
+- [x] Shared core moved out of the claims module, both modules pass the same tests
+- [ ] Repair the Amazon chapter: frequency features, fidelity check, missing dashboard files
+- [ ] Look for the smallest set of fixes that is enough
 - [ ] Reading claim documents and showing the evidence behind each field
 - [ ] Bias and drift checks
 - [ ] A small test with people: do they understand the explanation and act on it correctly?
 
 ## Limits
 
+- The explanation lists every reason and asks for all of them to be fixed. Sometimes fewer would do: in 32 of the 2,692 claims above, one fix also removed another reason.
 - Synthetic data can show that the logic works. It cannot show an effect in real life.
 - The insurance plan, bank costs and rules are simplified and do not represent any company's product.
 - A waiting period in an explanation is never advice to delay treatment.
