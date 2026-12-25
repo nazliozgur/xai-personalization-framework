@@ -1,6 +1,6 @@
 """Shared core: find every reason, try the fixes, report what held.
 
-The core knows nothing about insurance or banking. A module supplies the decision
+The core knows nothing about the subject it works on. A module supplies the decision
 and the fixes. A case is blocked when its decision has at least one reason.
 """
 from __future__ import annotations

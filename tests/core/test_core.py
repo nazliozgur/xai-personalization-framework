@@ -1,5 +1,6 @@
 """The core on its own, with toy modules that have nothing to do with insurance or banking."""
 import ast
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List
@@ -67,3 +68,8 @@ def test_core_does_not_import_a_module():
                 [node.module or ""] if isinstance(node, ast.ImportFrom) else []
             assert not [n for n in names if n.startswith(("src.", "drafts")) and not n.startswith("src.core")], f.name
             assert not (isinstance(node, ast.ImportFrom) and node.level > 1), f.name
+
+
+def test_core_uses_no_sector_words():
+    text = " ".join(p.read_text(encoding="utf-8") for p in Path("src/core").glob("*.py")).lower()
+    assert not re.findall(r"insur\w*|claim\w*|bank\w*|policyholder\w*", text)
