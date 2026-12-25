@@ -5,7 +5,7 @@
 
 set -e  # Exit on error
 
-BASE_DIR="$HOME/Desktop/xai-personalization-framework"
+BASE_DIR="$(cd "$(dirname "$0")" && pwd)"  # the folder this script is in
 cd "$BASE_DIR"
 
 echo " XAE-Frame v3.6 - ENHANCED Structure Update"

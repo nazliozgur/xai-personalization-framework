@@ -1,6 +1,8 @@
 # XAE-FRAME: GLOBAL XAI FRAMEWORK SOURCES
 # Comprehensive Bibliography for World-Class EDA & Project
 
+> **Note (25 December 2026):** This is a planning document from December 2025. The novelty and compliance statements in it are goals that were never shown. The current status and measured results are in the [README](../../README.md).
+
 ##  PRIMARY FRAMEWORKS & STANDARDS
 
 ### 1. **NIST AI Framework** 

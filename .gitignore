@@ -712,3 +712,6 @@ archive/
 
 # Local list of names that must not be published
 .private_terms
+
+# Threshold check reports
+reports/threshold_checks.json

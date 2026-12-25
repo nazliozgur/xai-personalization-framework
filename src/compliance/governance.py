@@ -1,106 +1,64 @@
-"""
-v3.6: EU AI Act & NIST Compliance Checker
-Validates compliance with EU AI Act and NIST IR 8312.
+"""Compare measured values with thresholds chosen for this project.
 
-Author: Nazlı Özgür
-Date: December 2025
+A result says only whether a number reached its threshold. The thresholds do not
+come from a law or a standard, and meeting them is not evidence of compliance.
 """
 import json
-from datetime import datetime
+import math
+from datetime import datetime, timezone
+from pathlib import Path
+
+MET = "threshold_met"
+BELOW = "below_threshold"
+NO_EVIDENCE = "not_enough_evidence"  # nothing was measured
+
+NOTE = (
+    "Results of threshold checks. The thresholds were chosen for this project. "
+    "This is not a statement of compliance with any law or standard."
+)
 
 
-class GovernanceAuditor:
-    """Audit ML system for regulatory compliance."""
-    
+class ThresholdChecks:
+    """Collect threshold results and write them to a file."""
+
     def __init__(self):
-        self.audit_results = {}
-    
-    def check_data_quality(self, data_quality_score, threshold=80):
-        """EU AI Act Article 10: Data Quality."""
-        compliant = data_quality_score >= threshold
-        
-        result = {
-            'article': 'EU AI Act Article 10',
-            'requirement': 'Data Quality',
-            'score': data_quality_score,
-            'threshold': threshold,
-            'compliant': compliant,
-            'checked_at': datetime.now().isoformat()
+        self.results = {}
+
+    def _check(self, name, value, threshold):
+        if value is None or math.isnan(value):
+            value, result = None, NO_EVIDENCE
+        else:
+            result = MET if value >= threshold else BELOW
+        self.results[name] = {
+            "value": value,
+            "threshold": threshold,
+            "result": result,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
         }
-        
-        self.audit_results['data_quality'] = result
-        print(f"{'✅' if compliant else '❌'} Data Quality: {data_quality_score:.1f}/100")
-        
-        return result
-    
-    def check_fairness(self, fairness_ratio, threshold=0.80):
-        """EU AI Act Article 10: Non-discrimination."""
-        compliant = fairness_ratio >= threshold
-        
-        result = {
-            'article': 'EU AI Act Article 10',
-            'requirement': 'Non-Discrimination',
-            'fairness_ratio': fairness_ratio,
-            'threshold': threshold,
-            'compliant': compliant,
-            'checked_at': datetime.now().isoformat()
-        }
-        
-        self.audit_results['fairness'] = result
-        print(f"{'✅' if compliant else '❌'} Fairness: {fairness_ratio:.3f}")
-        
-        return result
-    
-    def check_nist_explainability(self, fidelity_score, threshold=0.90):
-        """NIST Principle 1: Explanation."""
-        compliant = fidelity_score >= threshold
-        
-        result = {
-            'standard': 'NIST IR 8312 Principle 1',
-            'requirement': 'Explanation',
-            'fidelity_score': fidelity_score,
-            'threshold': threshold,
-            'compliant': compliant,
-            'checked_at': datetime.now().isoformat()
-        }
-        
-        self.audit_results['nist_explainability'] = result
-        print(f"{'✅' if compliant else '❌'} NIST Explainability: {fidelity_score:.3f}")
-        
-        return result
-    
-    def generate_audit_report(self, filepath='docs/compliance_audit.json'):
-        """Generate compliance audit report."""
-        from pathlib import Path
-        
-        total_checks = len(self.audit_results)
-        passed_checks = sum(1 for r in self.audit_results.values() if r['compliant'])
-        compliance_rate = (passed_checks / total_checks * 100) if total_checks > 0 else 0
-        
+        return self.results[name]
+
+    def check_data_quality(self, score, threshold=80):
+        """Data quality score, 0 to 100."""
+        return self._check("data_quality", score, threshold)
+
+    def check_fairness(self, ratio, threshold=0.80):
+        """Lowest group rate divided by the highest, 0 to 1."""
+        return self._check("fairness_ratio", ratio, threshold)
+
+    def check_explanation_fidelity(self, score, threshold=0.90):
+        """How closely the explanation follows the model, 0 to 1."""
+        return self._check("explanation_fidelity", score, threshold)
+
+    def write_report(self, path="reports/threshold_checks.json"):
+        """Write every result and the number of each, without an overall score."""
+        found = [r["result"] for r in self.results.values()]
         report = {
-            'generated_at': datetime.now().isoformat(),
-            'overall_compliance': compliance_rate,
-            'total_checks': total_checks,
-            'passed_checks': passed_checks,
-            'failed_checks': total_checks - passed_checks,
-            'details': self.audit_results
+            "note": NOTE,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "counts": {k: found.count(k) for k in (MET, BELOW, NO_EVIDENCE)},
+            "details": self.results,
         }
-        
-        Path(filepath).parent.mkdir(parents=True, exist_ok=True)
-        with open(filepath, 'w') as f:
-            json.dump(report, f, indent=2)
-        
-        print(f"\n{'='*60}")
-        print(f"COMPLIANCE AUDIT SUMMARY")
-        print(f"{'='*60}")
-        print(f"Overall Compliance: {compliance_rate:.1f}%")
-        print(f"Passed: {passed_checks}/{total_checks}")
-        print(f"Report saved: {filepath}")
-        print(f"{'='*60}")
-        
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(report, indent=2), encoding="utf-8")
         return report
-
-
-if __name__ == "__main__":
-    print("Governance Auditor Ready!")
-    print("Checks: EU AI Act + NIST IR 8312")
